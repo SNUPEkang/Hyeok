@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;background:#f4f6f9;color:#1a1a2e;font-size:14px;min-height:100vh}
+.header{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 60%,#0f3460 100%);padding:1.25rem 1.5rem 1rem;color:#fff;position:relative;overflow:hidden}
+.header::after{content:'';position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,0.04)}
+.header-sub{font-size:11px;color:rgba(255,255,255,0.5);letter-spacing:0.5px;margin-bottom:4px;text-transform:uppercase}
+.header-title{font-size:18px;font-weight:700;letter-spacing:-0.3px}
+.header-badge{display:inline-block;margin-top:8px;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);border-radius:20px;padding:3px 10px;font-size:11px;color:rgba(255,255,255,0.7)}
+.nav{display:flex;gap:4px;padding:0.75rem 1rem;background:#fff;border-bottom:1px solid #e8eaf0;overflow-x:auto;white-space:nowrap}
+.nav::-webkit-scrollbar{display:none}
+.nav button{padding:6px 14px;border-radius:20px;border:1.5px solid #e0e3eb;background:transparent;cursor:pointer;font-size:12px;font-family:'Noto Sans KR',sans-serif;color:#666;font-weight:500;transition:all .2s;flex-shrink:0}
+.nav button.active{background:#1a1a2e;color:#fff;border-color:#1a1a2e}
+.nav button:hover:not(.active){background:#f4f6f9}
+.content{padding:1rem}
+.page{display:none}.page.active{display:block}
+.card{background:#fff;border:1px solid #e8eaf0;border-radius:14px;padding:1rem 1.25rem;margin-bottom:1rem;box-shadow:0 1px 4px rgba(0,0,0,0.04)}
+.section-title{font-size:14px;font-weight:700;margin-bottom:12px;color:#1a1a2e;display:flex;align-items:center;gap:6px}
+.section-title::before{content:'';display:inline-block;width:3px;height:14px;background:#0f3460;border-radius:2px}
+.metric-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:1rem}
+.metric{background:linear-gradient(135deg,#1a1a2e,#0f3460);border-radius:12px;padding:0.85rem 1rem;color:#fff}
+.metric-label{font-size:11px;color:rgba(255,255,255,0.6);margin-bottom:4px}
+.metric-value{font-size:22px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;padding:8px 10px;border-bottom:2px solid #f0f2f7;color:#888;font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:0.3px}
+td{padding:9px 10px;border-bottom:1px solid #f5f6fa}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafbff}
+.rank-num{font-weight:700;color:#0f3460}
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.badge-info{background:#e8f0fe;color:#1a73e8}
+.badge-success{background:#e6f4ea;color:#1e8e3e}
+.badge-warn{background:#fef7e0;color:#b06000}
+.class-badge{display:inline-block;padding:3px 8px;border-radius:8px;font-size:11px;font-weight:600}
+.c1{background:#ede7f6;color:#4527a0}.c2{background:#e0f2f1;color:#00695c}.c3{background:#fce4ec;color:#ad1457}
+.c4{background:#fff3e0;color:#e65100}.c5{background:#e3f2fd;color:#1565c0}.c6{background:#f1f8e9;color:#33691e}
+.schedule-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f5f6fa}
+.schedule-item:last-child{border-bottom:none}
+.score-box{display:flex;align-items:center;gap:8px}
+.score-num{font-size:17px;font-weight:700;color:#1a1a2e;min-width:22px;text-align:center}
+.vs{font-size:10px;color:#aaa;font-weight:500}
+.date-label{font-size:11px;color:#aaa;min-width:70px}
+.form-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:10px}
+.form-row label{display:block;font-size:11px;color:#888;margin-bottom:4px;font-weight:500;text-transform:uppercase;letter-spacing:0.3px}
+.form-row input,.form-row select{width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid #e0e3eb;background:#f9fafc;color:#1a1a2e;font-size:13px;font-family:'Noto Sans KR',sans-serif;transition:border-color .2s}
+.form-row input:focus,.form-row select:focus{outline:none;border-color:#0f3460}
+.btn-primary{background:#1a1a2e;color:#fff;border:none;padding:9px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;font-family:'Noto Sans KR',sans-serif}
+.btn-primary:hover{opacity:0.85}
+.btn-warn{background:#fff3e0;color:#e65100;border:1.5px solid #ffcc80;padding:9px 20px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:600;font-family:'Noto Sans KR',sans-serif}
+.hint{font-size:11px;color:#aaa;margin-bottom:10px;line-height:1.6}
+.cur-stats{background:#f4f6f9;border-radius:10px;padding:0.75rem 1rem;margin-bottom:10px;font-size:13px;display:none}
+.cur-stats-title{font-size:11px;color:#888;font-weight:600;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.3px}
+.cur-stats-grid{display:flex;gap:14px;flex-wrap:wrap}
+.cur-stats-grid b{color:#0f3460}
+.stat-highlight{color:#0f3460;font-weight:600}
+.tab-bar{display:flex;gap:5px;margin-bottom:0.75rem;flex-wrap:wrap}
+.tab-bar button{padding:5px 12px;border-radius:20px;border:1.5px solid #e0e3eb;background:transparent;cursor:pointer;font-size:12px;font-family:'Noto Sans KR',sans-serif;color:#666;transition:all .15s}
+.tab-bar button.active{background:#1a1a2e;color:#fff;border-color:#1a1a2e}
+.msg-ok{margin-top:8px;font-size:12px;color:#1e8e3e;font-weight:500;min-height:18px}
+#pw-overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:1000}
+#pw-box{display:none;position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:#fff;border-radius:14px;padding:1.5rem;width:300px;z-index:1001;box-shadow:0 12px 40px rgba(0,0,0,0.2)}
+#pw-box h3{font-size:15px;font-weight:700;margin-bottom:4px;color:#1a1a2e}
+#pw-box p{font-size:12px;color:#aaa;margin-bottom:14px}
+#pw-input{width:100%;padding:9px 12px;border-radius:8px;border:1.5px solid #000;background:#fff;color:#000;font-size:14px;margin-bottom:8px;font-family:'Noto Sans KR',sans-serif}
+#pw-err{font-size:12px;color:#e53935;min-height:18px;margin-bottom:8px}
+.pw-btns{display:flex;gap:8px;justify-content:flex-end}
+.pw-btns button{padding:8px 16px;border-radius:8px;border:1.5px solid #e0e3eb;cursor:pointer;font-size:13px;font-family:'Noto Sans KR',sans-serif;background:#f4f6f9;color:#555;font-weight:500}
+#pw-ok{background:#1a1a2e !important;color:#fff !important;border-color:#1a1a2e !important;font-weight:600}
+</style>
+</head>
+<body>
+
+<div id="pw-overlay" onclick="pwClose()"></div>
+<div id="pw-box">
+  <h3>🔒 데이터 입력</h3>
+  <p>관리자만 접근할 수 있습니다.</p>
+  <input id="pw-input" type="password" placeholder="비밀번호 입력" onkeydown="if(event.key==='Enter')pwConfirm()">
+  <div id="pw-err"></div>
+  <div class="pw-btns">
+    <button onclick="pwClose()">취소</button>
+    <button id="pw-ok" onclick="pwConfirm()">확인</button>
+  </div>
+</div>
+
+<div class="header">
+  <div class="header-sub">Sinbanghak Middle School · Grade 2</div>
+  <div class="header-title">추크볼 리그 2026</div>
+  <div class="header-badge">🏅 신방학중학교 2학년 반대항</div>
+</div>
+
+<nav class="nav">
+  <button class="active" onclick="showPage('standing',this)">리그 순위</button>
+  <button onclick="showPage('players',this)">선수 통계</button>
+  <button onclick="showPage('schedule',this)">경기 일정 및 결과</button>
+  <button id="btn-input" onclick="checkPassword(this)">데이터 입력</button>
+</nav>
+
+<div class="content">
+
+<div id="page-standing" class="page active">
+  <div class="metric-grid" id="summary-metrics"></div>
+  <div class="card">
+    <div class="section-title">반별 순위</div>
+    <table>
+      <thead><tr><th>순위</th><th>반</th><th>경기</th><th>승</th><th>무</th><th>패</th><th>득점</th><th>실점</th></tr></thead>
+      <tbody id="standing-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="page-players" class="page">
+  <div id="player-tabs"></div>
+  <div class="card" style="overflow-x:auto">
+    <table>
+      <thead><tr>
+        <th>순위</th><th>이름</th><th>반</th><th>슈팅</th><th>성공</th><th>성공률</th><th>인터셉트</th><th>수비시도</th><th>수비성공</th><th>수비성공률</th>
+      </tr></thead>
+      <tbody id="player-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="page-schedule" class="page">
+  <div class="card">
+    <div class="section-title">예정 경기</div>
+    <div id="upcoming-list"></div>
+  </div>
+  <div class="card">
+    <div class="section-title">경기 결과</div>
+    <div id="results-list"></div>
+  </div>
+</div>
+
+<div id="page-input" class="page">
+  <div class="card">
+    <div class="section-title">경기 결과 입력</div>
+    <div class="form-row">
+      <div><label>날짜</label><input type="date" id="in-date"></div>
+      <div><label>홈팀</label>
+        <select id="in-home"><option value="">선택</option><option>1반</option><option>2반</option><option>3반</option><option>4반</option><option>5반</option><option>6반</option></select>
+      </div>
+      <div><label>원정팀</label>
+        <select id="in-away"><option value="">선택</option><option>1반</option><option>2반</option><option>3반</option><option>4반</option><option>5반</option><option>6반</option></select>
+      </div>
+      <div><label>홈 점수</label><input type="number" id="in-hscore" min="0" placeholder="0"></div>
+      <div><label>원정 점수</label><input type="number" id="in-ascore" min="0" placeholder="0"></div>
+    </div>
+    <button class="btn-primary" onclick="addResult()">결과 등록</button>
+    <div id="msg-result" class="msg-ok"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">선수 기록 입력</div>
+    <div class="form-row">
+      <div><label>경기 날짜</label><input type="date" id="in-game-date"></div>
+      <div><label>선수 이름</label><select id="in-name" onchange="loadPlayerStats()"><option value="">선택</option></select></div>
+    </div>
+    <div class="cur-stats" id="cur-stats-box">
+      <div class="cur-stats-title">현재 기록</div>
+      <div class="cur-stats-grid">
+        <span>슈팅 시도 <b id="cur-shots">0</b></span>
+        <span>슈팅 성공 <b id="cur-goals">0</b></span>
+        <span>성공률 <b id="cur-rate">0.0%</b></span>
+        <span>인터셉트 <b id="cur-intercept">0</b></span>
+        <span>수비 시도 <b id="cur-defatt">0</b></span>
+        <span>수비 성공 <b id="cur-defok">0</b></span>
+        <span>수비 성공률 <b id="cur-defrate">0.0%</b></span>
+      </div>
+    </div>
+    <div class="form-row">
+      <div><label>슈팅 시도</label><input type="number" id="in-shots" min="0" placeholder="0"></div>
+      <div><label>슈팅 성공</label><input type="number" id="in-goals" min="0" placeholder="0"></div>
+      <div><label>인터셉트</label><input type="number" id="in-intercept" min="0" placeholder="0"></div>
+      <div><label>수비 시도</label><input type="number" id="in-def-att" min="0" placeholder="0"></div>
+      <div><label>수비 성공</label><input type="number" id="in-def-ok" min="0" placeholder="0"></div>
+    </div>
+    <div class="hint">※ <b>기록 추가</b>: 입력값을 기존 기록에 더함 &nbsp;|&nbsp; <b>기록 수정</b>: 입력값으로 기존 기록을 덮어씀</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn-primary" onclick="addPlayerRecord()">기록 추가</button>
+      <button class="btn-warn" onclick="setPlayerRecord()">기록 수정</button>
+    </div>
+    <div id="input-msg" class="msg-ok"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">경기 일정 추가</div>
+    <div class="form-row">
+      <div><label>날짜</label><input type="date" id="sch-date"></div>
+      <div><label>홈팀</label>
+        <select id="sch-home"><option value="">선택</option><option>1반</option><option>2반</option><option>3반</option><option>4반</option><option>5반</option><option>6반</option></select>
+      </div>
+      <div><label>원정팀</label>
+        <select id="sch-away"><option value="">선택</option><option>1반</option><option>2반</option><option>3반</option><option>4반</option><option>5반</option><option>6반</option></select>
+      </div>
+    </div>
+    <button class="btn-primary" onclick="addSchedule()">일정 추가</button>
+    <div id="msg-schedule" class="msg-ok"></div>
+  </div>
+</div>
+</div>
+
+<script>
+const CC=['c1','c2','c3','c4','c5','c6'];
+const ci=c=>parseInt(c)-1;
+
+const rawPlayers=[
+  [1,'김윤수',10,4,0,5,2],[1,'구민준',0,0,0,0,0],[1,'김아인',0,0,1,0,0],[1,'김유리',0,0,5,0,0],[1,'김태겸',0,0,0,0,0],[1,'김도연',7,1,2,0,0],
+  [1,'박예준',5,2,5,3,3],[1,'김경민',0,0,0,0,0],[1,'오율',0,0,0,0,0],[1,'김태오',0,0,0,0,0],[1,'김주영',15,11,0,1,1],
+  [1,'윤준수',6,2,1,2,1],[1,'문은솔',0,0,1,0,0],[1,'이가을',0,0,0,0,0],[1,'김태훈',0,0,1,0,0],[1,'조연우',0,0,2,1,1],
+  [1,'이준희',2,1,2,0,0],[1,'박지율',0,0,1,0,0],[1,'이지훈',1,1,1,0,0],[1,'황예찬',0,0,0,2,2],[1,'송예주',0,0,1,1,1],[1,'황나윤',11,8,12,3,3],
+  [1,'이현서',1,1,1,3,3],
+  [2,'이은비',0,0,0,1,1],[2,'이하율',0,0,4,4,4],[2,'김승민',0,0,9,1,0],[2,'김승유',0,0,0,0,0],[2,'류지율',3,1,3,0,0],[2,'김예빛',9,4,0,0,0],
+  [2,'심주영',6,2,3,0,1],[2,'김태민',17,6,0,0,0],[2,'신예원',0,0,0,0,0],[2,'박시우',0,0,1,0,0],[2,'박정호',13,3,2,3,2],[2,'유빈',0,0,0,0,0],
+  [2,'박유진',0,0,2,2,2],[2,'우서진',1,0,2,3,3],[2,'유회민',2,0,3,3,3],[2,'이서현',9,6,6,2,4],[2,'이대원',0,0,0,0,0],[2,'신보령',2,0,4,3,3],
+  [2,'임서윤',0,0,1,1,0],[2,'이서아',0,0,0,0,0],[2,'이지아',18,3,0,0,0],[2,'임건우',2,0,2,1,1],[2,'정슬우',0,0,1,1,1],[2,'정승아',11,3,2,2,1],
+  [3,'김예나',0,0,1,3,2],[3,'온세연',4,1,1,0,0],[3,'정소은',1,0,0,1,1],[3,'최지현',3,0,0,0,0],[3,'김기택',0,0,1,0,0],[3,'노혜인',1,1,0,0,0],
+  [3,'김도윤',1,1,0,0,0],[3,'김경빈',0,0,0,0,0],[3,'송수호',6,0,1,0,1],[3,'백예인',0,0,0,1,1],[3,'김수형',0,0,0,0,0],[3,'김다은',0,0,0,0,0],
+  [3,'이준혁',4,1,0,1,1],[3,'이예솔',4,3,3,3,2],[3,'이성훈',1,0,2,0,0],[3,'손예원',1,1,2,5,4],[3,'박인서',0,0,0,0,0],[3,'정해원',0,0,0,0,0],
+  [3,'허다율',0,0,0,0,0],[3,'이세영',0,0,0,0,0],[3,'조호진',1,1,1,0,0],[3,'손정우',0,0,2,1,1],[3,'정윤석',0,0,0,0,0],[3,'윤시우',1,1,5,1,0],
+  [3,'한지호',5,0,0,0,0],
+  [4,'윤채하',0,0,0,0,0],[4,'이승현',1,0,3,4,4],[4,'이연수',0,0,0,0,0],[4,'김광현',0,0,0,1,1],[4,'석혜화',1,1,0,1,0],[4,'서하율',0,0,0,0,0],
+  [4,'박수현',0,0,2,0,0],[4,'구하영',0,0,1,1,0],[4,'송영찬',4,2,0,0,0],[4,'양서준',0,0,0,0,0],[4,'안성은',1,0,1,2,0],[4,'위지연',1,1,2,3,3],
+  [4,'김유하',5,3,5,4,2],[4,'윤진원',0,0,0,2,2],[4,'윤주하',0,0,0,0,0],[4,'이시윤',8,4,2,1,0],[4,'김재이',4,0,4,0,0],[4,'최서원',0,0,0,0,0],
+  [4,'이예서',0,0,2,0,0],[4,'황효원',3,1,3,0,0],[4,'김채희',6,1,1,0,0],[4,'정용훈',9,4,2,0,0],[4,'임상진',2,0,1,1,0],[4,'황태연',12,6,1,4,3],
+  [5,'강민아',0,0,0,0,0],[5,'김세린',2,0,0,0,0],[5,'유세령',2,1,1,0,0],[5,'김도현',0,0,0,0,0],[5,'최예서',0,0,1,0,0],[5,'김아인',6,2,1,0,0],
+  [5,'김재원',0,0,1,0,0],[5,'최승훈',3,0,2,0,0],[5,'윤예훈',1,1,1,1,1],[5,'김율리',8,2,2,1,1],[5,'윤재원',1,0,0,1,1],[5,'이세진',0,0,0,0,0],
+  [5,'양단아',3,2,1,0,0],[5,'이유준',0,0,0,0,0],[5,'이채연',0,0,0,0,0],[5,'유혜민',0,0,0,0,0],[5,'김규범',0,0,1,1,1],[5,'정연욱',1,0,1,0,0],
+  [5,'임서영',0,0,0,0,0],[5,'임지효',4,2,2,1,1],[5,'박지호',1,0,0,0,0],[5,'조안',0,0,1,1,0],[5,'이유수',1,0,3,0,0],[5,'조예준',0,0,1,0,0],
+  [6,'김예인',1,0,3,2,1],[6,'백지후',0,0,0,0,0],[6,'고은별',2,2,1,1,1],[6,'서여준',0,0,1,3,2],[6,'신사은',0,0,0,0,0],[6,'오도윤',0,0,0,0,0],
+  [6,'문인환',0,0,1,4,3],[6,'이다현',0,0,2,0,0],[6,'김태희',1,0,1,1,0],[6,'선주호',1,0,3,1,1],[6,'송예빈',1,1,1,1,1],[6,'배시연',1,0,3,0,0],
+  [6,'이성복',2,1,2,0,0],[6,'안서연',3,2,1,0,0],[6,'윤재열',6,2,1,0,0],[6,'김지용',0,0,0,1,1],[6,'이정원',0,0,0,0,0],[6,'한다혜',1,1,0,0,0],
+  [6,'이유나',3,0,0,0,0],[6,'이민준',1,0,2,0,0],[6,'한별',1,0,0,0,0],[6,'정하온',8,3,2,3,3],[6,'이찬우',0,0,1,0,0],[6,'전경준',3,0,0,1,1],
+];
+
+const seen=new Set();
+let players=[];
+rawPlayers.forEach(([cls,name,...s])=>{
+  const key=`${cls}반|${name}`;
+  if(!seen.has(key)){seen.add(key);players.push({name,cls:`${cls}반`,shots:s[0],goals:s[1],intercept:s[2],defAtt:s[3],defOk:s[4]});}
+});
+
+const FIXED_RESULTS=[
+  {date:'2026-06-10',home:'2반',away:'3반',hs:13,as:5},
+  {date:'2026-06-15',home:'1반',away:'6반',hs:26,as:5},
+  {date:'2026-06-17',home:'1반',away:'2반',hs:14,as:10},
+  {date:'2026-06-22',home:'3반',away:'5반',hs:6,as:16},
+  {date:'2026-06-24',home:'4반',away:'6반',hs:26,as:10},
+  {date:'2026-06-29',home:'2반',away:'4반',hs:13,as:7},
+];
+
+let results=[...FIXED_RESULTS];
+let schedules=[];
+let playerFilter='전체', playerSort='슈팅 시도';
+let _pwBtn=null;
+
+function checkPassword(btn){
+  _pwBtn=btn;
+  document.getElementById('pw-input').value='';
+  document.getElementById('pw-err').textContent='';
+  document.getElementById('pw-overlay').style.display='block';
+  document.getElementById('pw-box').style.display='block';
+  setTimeout(()=>document.getElementById('pw-input').focus(),50);
+}
+function pwConfirm(){
+  if(document.getElementById('pw-input').value==='950724'){
+    document.getElementById('pw-overlay').style.display='none';
+    document.getElementById('pw-box').style.display='none';
+    showPage('input',_pwBtn);
+  } else {
+    document.getElementById('pw-err').textContent='비밀번호가 틀렸습니다.';
+    document.getElementById('pw-input').value='';
+    document.getElementById('pw-input').focus();
+  }
+}
+function pwClose(){
+  document.getElementById('pw-overlay').style.display='none';
+  document.getElementById('pw-box').style.display='none';
+}
+
+function calcStanding(){
+  const st={};
+  ['1반','2반','3반','4반','5반','6반'].forEach(c=>st[c]={g:0,w:0,d:0,l:0,gf:0,ga:0});
+  results.forEach(r=>{
+    const h=st[r.home],a=st[r.away];
+    if(!h||!a)return;
+    h.g++;a.g++;h.gf+=r.hs;h.ga+=r.as;a.gf+=r.as;a.ga+=r.hs;
+    if(r.hs>r.as){h.w++;a.l++;}else if(r.hs<r.as){h.l++;a.w++;}else{h.d++;a.d++;}
+  });
+  return st;
+}
+function pts(t){return t.w-t.l;}
+
+function renderStanding(){
+  const st=calcStanding();
+  const sorted=Object.entries(st).sort((a,b)=>pts(b[1])-pts(a[1]));
+  const medals=['🥇','🥈','🥉'];
+  document.getElementById('standing-body').innerHTML=sorted.map(([cls,t],i)=>`
+    <tr>
+      <td class="rank-num">${medals[i]||i+1+'위'}</td>
+      <td><span class="class-badge ${CC[ci(cls[0])]}">${cls}</span></td>
+      <td>${t.g}</td><td><b>${t.w}</b></td><td>${t.d}</td><td>${t.l}</td><td>${t.gf}</td><td>${t.ga}</td>
+    </tr>`).join('');
+  const ts=players.reduce((s,p)=>s+p.shots,0),tg=players.reduce((s,p)=>s+p.goals,0);
+  document.getElementById('summary-metrics').innerHTML=`
+    <div class="metric"><div class="metric-label">총 경기</div><div class="metric-value">${results.length}</div></div>
+    <div class="metric"><div class="metric-label">총 슈팅</div><div class="metric-value">${ts}</div></div>
+    <div class="metric"><div class="metric-label">전체 성공률</div><div class="metric-value">${ts?(tg/ts*100).toFixed(1):'0.0'}%</div></div>
+    <div class="metric"><div class="metric-label">등록 선수</div><div class="metric-value">${players.length}명</div></div>`;
+}
+
+function renderPlayers(){
+  const sortKeys=['슈팅 시도','슈팅 성공','슈팅 성공률','인터셉트','수비 시도','수비 성공','수비 성공률'];
+  const classes=['전체','1반','2반','3반','4반','5반','6반'];
+  document.getElementById('player-tabs').innerHTML=`
+    <div class="tab-bar">${classes.map(c=>`<button class="${c===playerFilter?'active':''}" onclick="setPlayerFilter('${c}')">${c}</button>`).join('')}</div>
+    <div class="tab-bar">${sortKeys.map(k=>`<button class="${k===playerSort?'active':''}" onclick="setPlayerSort('${k}')" style="font-size:11px">${k}</button>`).join('')}</div>`;
+  let list=(playerFilter==='전체'?[...players]:players.filter(p=>p.cls===playerFilter))
+    .map(p=>({...p,rate:p.shots?p.goals/p.shots*100:0,defRate:p.defAtt?p.defOk/p.defAtt*100:0}));
+  const sm={
+    '슈팅 시도':(a,b)=>b.shots-a.shots,'슈팅 성공':(a,b)=>b.goals-a.goals,
+    '슈팅 성공률':(a,b)=>b.rate-a.rate,'인터셉트':(a,b)=>b.intercept-a.intercept,
+    '수비 시도':(a,b)=>b.defAtt-a.defAtt,'수비 성공':(a,b)=>b.defOk-a.defOk,'수비 성공률':(a,b)=>b.defRate-a.defRate
+  };
+  list.sort(sm[playerSort]);
+  document.getElementById('player-body').innerHTML=list.map((p,i)=>`
+    <tr>
+      <td class="rank-num">${i+1}</td>
+      <td style="font-weight:600">${p.name}</td>
+      <td><span class="class-badge ${CC[ci(p.cls[0])]}">${p.cls}</span></td>
+      <td>${p.shots}</td><td>${p.goals}</td><td class="stat-highlight">${p.rate.toFixed(1)}%</td>
+      <td>${p.intercept}</td><td>${p.defAtt}</td><td>${p.defOk}</td><td class="stat-highlight">${p.defRate.toFixed(1)}%</td>
+    </tr>`).join('');
+}
+
+function renderSchedule(){
+  const days=['일','월','화','수','목','금','토'];
+  const fmt=d=>{const dt=new Date(d);return`${dt.getMonth()+1}/${dt.getDate()}(${days[dt.getDay()]})`};
+  const today=new Date();today.setHours(0,0,0,0);
+  const completedDates=new Set(results.map(r=>r.date));
+  const filtered=schedules.filter(s=>{
+    if(completedDates.has(s.date))return false;
+    const d=new Date(s.date);d.setHours(0,0,0,0);
+    return d>=today;
+  });
+  document.getElementById('upcoming-list').innerHTML=filtered.length
+    ?[...filtered].sort((a,b)=>a.date.localeCompare(b.date)).map(s=>`
+      <div class="schedule-item">
+        <div class="date-label">${fmt(s.date)}</div>
+        <div class="score-box">
+          <span class="class-badge ${CC[ci(s.home[0])]}">${s.home}</span>
+          <span class="vs">VS</span>
+          <span class="class-badge ${CC[ci(s.away[0])]}">${s.away}</span>
+        </div>
+        <span class="badge badge-info">예정</span>
+      </div>`).join('')
+    :'<p style="color:#aaa;font-size:13px">예정된 경기가 없습니다.</p>';
+  document.getElementById('results-list').innerHTML=results.length
+    ?[...results].sort((a,b)=>b.date.localeCompare(a.date)).map(r=>{
+      const w=r.hs>r.as?'home':r.hs<r.as?'away':'draw';
+      return`<div class="schedule-item">
+        <div class="date-label">${fmt(r.date)}</div>
+        <div class="score-box">
+          <span class="class-badge ${CC[ci(r.home[0])]}" style="${w==='home'?'outline:2px solid #0f3460':''}">${r.home}</span>
+          <span class="score-num">${r.hs}</span>
+          <span class="vs">:</span>
+          <span class="score-num">${r.as}</span>
+          <span class="class-badge ${CC[ci(r.away[0])]}" style="${w==='away'?'outline:2px solid #0f3460':''}">${r.away}</span>
+        </div>
+        <span class="badge ${w==='draw'?'badge-warn':'badge-success'}">${w==='draw'?'무승부':w==='home'?r.home+' 승':r.away+' 승'}</span>
+      </div>`;}).join('')
+    :'<p style="color:#aaa;font-size:13px">경기 결과가 없습니다.</p>';
+}
+
+function setPlayerSort(s){playerSort=s;renderPlayers();}
+function setPlayerFilter(f){playerFilter=f;renderPlayers();}
+
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  btn.classList.add('active');
+  if(id==='standing')renderStanding();
+  if(id==='players')renderPlayers();
+  if(id==='schedule')renderSchedule();
+}
+
+function loadPlayerStats(){
+  const val=document.getElementById('in-name').value;
+  const box=document.getElementById('cur-stats-box');
+  if(!val){box.style.display='none';return;}
+  const [name,cls]=val.split('|');
+  const p=players.find(x=>x.name===name&&x.cls===cls);
+  if(!p){box.style.display='none';return;}
+  document.getElementById('cur-shots').textContent=p.shots;
+  document.getElementById('cur-goals').textContent=p.goals;
+  document.getElementById('cur-rate').textContent=p.shots?(p.goals/p.shots*100).toFixed(1)+'%':'0.0%';
+  document.getElementById('cur-intercept').textContent=p.intercept;
+  document.getElementById('cur-defatt').textContent=p.defAtt;
+  document.getElementById('cur-defok').textContent=p.defOk;
+  document.getElementById('cur-defrate').textContent=p.defAtt?(p.defOk/p.defAtt*100).toFixed(1)+'%':'0.0%';
+  document.getElementById('in-shots').value=p.shots;
+  document.getElementById('in-goals').value=p.goals;
+  document.getElementById('in-intercept').value=p.intercept;
+  document.getElementById('in-def-att').value=p.defAtt;
+  document.getElementById('in-def-ok').value=p.defOk;
+  box.style.display='block';
+}
+
+function addResult(){
+  const date=document.getElementById('in-date').value;
+  const home=document.getElementById('in-home').value;
+  const away=document.getElementById('in-away').value;
+  const hs=parseInt(document.getElementById('in-hscore').value)||0;
+  const as=parseInt(document.getElementById('in-ascore').value)||0;
+  if(!date||!home||!away||home===away){alert('날짜, 홈팀, 원정팀을 올바르게 선택해 주세요.');return;}
+  results.push({date,home,away,hs,as});
+  renderStanding();
+  renderSchedule();
+  showMsg('msg-result','경기 결과가 등록되었습니다!');
+}
+
+function addPlayerRecord(){
+  const val=document.getElementById('in-name').value;
+  if(!val){alert('선수를 선택해 주세요.');return;}
+  const gameDate=document.getElementById('in-game-date').value;
+  if(!gameDate){alert('경기 날짜를 선택해 주세요.');return;}
+  const [name,cls]=val.split('|');
+  const shots=parseInt(document.getElementById('in-shots').value)||0;
+  const goals=parseInt(document.getElementById('in-goals').value)||0;
+  const intercept=parseInt(document.getElementById('in-intercept').value)||0;
+  const defAtt=parseInt(document.getElementById('in-def-att').value)||0;
+  const defOk=parseInt(document.getElementById('in-def-ok').value)||0;
+  const p=players.find(x=>x.name===name&&x.cls===cls);
+  if(p){p.shots+=shots;p.goals+=goals;p.intercept+=intercept;p.defAtt+=defAtt;p.defOk+=defOk;}
+  loadPlayerStats();
+  showMsg('input-msg',`${cls} ${name} 기록이 추가되었습니다!`);
+}
+
+function setPlayerRecord(){
+  const val=document.getElementById('in-name').value;
+  if(!val){alert('선수를 선택해 주세요.');return;}
+  const [name,cls]=val.split('|');
+  const shots=parseInt(document.getElementById('in-shots').value)||0;
+  const goals=parseInt(document.getElementById('in-goals').value)||0;
+  const intercept=parseInt(document.getElementById('in-intercept').value)||0;
+  const defAtt=parseInt(document.getElementById('in-def-att').value)||0;
+  const defOk=parseInt(document.getElementById('in-def-ok').value)||0;
+  const p=players.find(x=>x.name===name&&x.cls===cls);
+  if(p){p.shots=shots;p.goals=goals;p.intercept=intercept;p.defAtt=defAtt;p.defOk=defOk;}
+  loadPlayerStats();
+  showMsg('input-msg',`${cls} ${name} 기록이 수정되었습니다!`);
+}
+
+function addSchedule(){
+  const date=document.getElementById('sch-date').value;
+  const home=document.getElementById('sch-home').value;
+  const away=document.getElementById('sch-away').value;
+  if(!date||!home||!away||home===away){alert('날짜, 홈팀, 원정팀을 올바르게 선택해 주세요.');return;}
+  schedules.push({date,time:'',home,away});
+  document.getElementById('sch-date').value='';
+  document.getElementById('sch-home').value='';
+  document.getElementById('sch-away').value='';
+  renderSchedule();
+  showMsg('msg-schedule','경기 일정이 추가되었습니다!');
+}
+
+function showMsg(id,msg){
+  const el=document.getElementById(id);
+  if(!el)return;
+  el.textContent=msg;
+  setTimeout(()=>el.textContent='',2500);
+}
+
+(function populateNameSelect(){
+  const sel=document.getElementById('in-name');
+  [...players].sort((a,b)=>a.cls.localeCompare(b.cls)||a.name.localeCompare(b.name)).forEach(p=>{
+    const o=document.createElement('option');
+    o.value=p.name+'|'+p.cls;
+    o.textContent=`${p.cls} ${p.name}`;
+    sel.appendChild(o);
+  });
+})();
+
+renderStanding();
+renderSchedule();
+</script>
+</body>
+</html>
